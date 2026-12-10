@@ -58,17 +58,21 @@ const headerItems = $$('.logo, .navlink, .pill-cta', header);
 /* Images are judged by their real pixels at the point behind the item (light screenshots keep a black logo).
    Each image is shrunk once onto a small canvas and cached. Returns null when it can't tell (not loaded yet). */
 const imgPixels = new WeakMap<HTMLImageElement, { data: Uint8ClampedArray; w: number; h: number } | null>();
-function imgIsDarkAt(img: HTMLImageElement, x: number, y: number): boolean | null {
+function pixelsOf(img: HTMLImageElement) {
   if (!img.complete || !img.naturalWidth) return null;
-  const nw = img.naturalWidth, nh = img.naturalHeight;
   let px = imgPixels.get(img);
   if (px === undefined) {
-    const w = 64, h = Math.max(1, Math.round((64 * nh) / nw));
+    const w = 64, h = Math.max(1, Math.round((64 * img.naturalHeight) / img.naturalWidth));
     const ctx = Object.assign(document.createElement('canvas'), { width: w, height: h }).getContext('2d', { willReadFrequently: true });
     try { ctx!.drawImage(img, 0, 0, w, h); px = { data: ctx!.getImageData(0, 0, w, h).data, w, h }; } catch { px = null; }
     imgPixels.set(img, px);
   }
+  return px;
+}
+function imgIsDarkAt(img: HTMLImageElement, x: number, y: number): boolean | null {
+  const px = pixelsOf(img);
   if (!px) return null;
+  const nw = img.naturalWidth, nh = img.naturalHeight;
   // map the screen point into the image, allowing for object-fit: cover
   const r = img.getBoundingClientRect();
   const s = Math.max(r.width / nw, r.height / nh);
@@ -132,7 +136,7 @@ new MutationObserver(queueHeaderTheme).observe(document.body, { attributes: true
 const list = $('#projects');
 list.innerHTML = projects
   .map(
-    (p) => `<a class="card" href="${p.video}" data-img="${p.img}" data-video="${p.video}" data-name="${p.name}">
+    (p) => `<a class="card" style="--accent: ${p.accent}" href="${p.video}" data-img="${p.img}" data-video="${p.video}" data-name="${p.name}">
   <div class="thumb"><img src="${p.img}" alt="${p.name} case study" loading="lazy"><video muted playsinline loop preload="none" poster="${p.img}"></video><span class="play" aria-hidden="true">▶</span></div>
   <span class="row-name">${p.name}</span>
   <div class="meta"><ul class="pills">${p.tags.map((t) => `<li>${t}</li>`).join('')}</ul><span class="date">${groups[p.group]}</span></div>

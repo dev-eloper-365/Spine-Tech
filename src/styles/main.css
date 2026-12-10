@@ -244,8 +244,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 :root[data-theme='dark'] .projects[data-view='card'] .card:hover { box-shadow: 0 24px 48px -28px rgba(0,0,0,.8); }
 @media (prefers-reduced-motion: reduce) { .projects[data-view='card'] .card:hover { transform: none; } }
 .projects[data-view='card'] .card .thumb { border-radius: 0; }
-.projects[data-view='card'] .card .meta,
-.projects[data-view='card'] .card .name { margin: 0 20px; }
 .card .thumb { aspect-ratio: 662/389; border-radius: 4px; overflow: hidden; background: #111; }
 .card .thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .9s cubic-bezier(.2,.7,.2,1); }
 .card:hover .thumb img { transform: scale(1.05); }
@@ -254,6 +252,31 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .card:hover .thumb video { opacity: 1; }
 .card .play { position: absolute; left: 16px; bottom: 16px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; color: #fff; background: rgba(0,0,0,.78); box-shadow: 0 0 0 1px rgba(255,255,255,.25); transition: transform .4s cubic-bezier(.2,.7,.2,1); }
 .card:hover .play { transform: scale(1.12); }
+/* Card body: each card carries --accent, its film's headline colour (data.ts); --ink is that colour kept readable.
+   Numbered series label, a bold display name with a round arrow, and tags tinted in the accent. */
+.projects[data-view='card'] { counter-reset: work; }
+.projects[data-view='card'] .card { --accent: #666; --ink: color-mix(in oklab, var(--accent) 85%, #000); counter-increment: work;
+  display: grid; grid-template-areas: 'thumb' 'date' 'name' 'pills'; gap: 0;
+  background: linear-gradient(to bottom, transparent 55%, color-mix(in srgb, var(--ink) 7%, transparent)) var(--bg); }
+:root[data-theme='dark'] .projects[data-view='card'] .card { --ink: color-mix(in oklab, var(--accent) 70%, #fff); }
+.projects[data-view='card'] .card:hover { border-color: var(--ink); }
+.projects[data-view='card'] .card .thumb { grid-area: thumb; }
+.projects[data-view='card'] .card .meta { display: contents; }
+.projects[data-view='card'] .card .date { grid-area: date; margin: 22px 22px 0; color: var(--ink); display: flex; align-items: center; gap: 10px; }
+.projects[data-view='card'] .card .date::before { content: counter(work, decimal-leading-zero); padding-right: 10px; border-right: 1px solid color-mix(in srgb, var(--ink) 35%, transparent); }
+.projects[data-view='card'] .card .name {
+  grid-area: name; margin: 12px 22px 0; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  font-family: var(--display); font-weight: 800; font-size: clamp(26px, 2.2vw, 38px); line-height: 1; letter-spacing: var(--track-display);
+}
+.projects[data-view='card'] .card .name i {
+  flex-shrink: 0; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+  font-family: var(--sans); font-size: 18px; font-weight: 400; color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--ink) 40%, transparent);
+  transition: transform .4s cubic-bezier(.2,.7,.2,1), background .3s, color .3s, border-color .3s;
+}
+.projects[data-view='card'] .card:hover .name i { transform: rotate(-45deg); background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.projects[data-view='card'] .card .meta .pills { grid-area: pills; margin: 18px 22px 0; gap: 8px; }
+.projects[data-view='card'] .card .meta .pills li { color: var(--ink); background: color-mix(in srgb, var(--ink) 9%, transparent); border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); }
 .player { width: min(92vw, 1280px, calc((100vh - 120px) * 16 / 9)); max-width: none; max-height: none; margin: auto; padding: 0; border: 0; border-radius: 12px; background: #000; color: #fff; overflow: hidden; }
 .player::backdrop { background: rgba(0,0,0,.82); }
 .player-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 16px; font-size: 14px; font-weight: 600; }
@@ -303,6 +326,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .foot-link i { font-style: normal; font-size: .85em; transition: transform .35s cubic-bezier(.2,.7,.2,1); }
 .foot-link:hover i { transform: translate(.08em, -.08em); }
+/* phone numbers: the person's name as a small muted label above the number */
+.foot-phone { flex-direction: column; align-items: flex-start; gap: 6px; margin-top: .7em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.foot-phone small { font-family: var(--mono); font-size: 12px; font-weight: 600; line-height: 1; letter-spacing: 0; text-transform: uppercase; color: var(--foot-muted); }
 .foot-top-link { margin-top: 1.1em; }
 .foot-top-link:hover i { transform: translateY(-.12em); }
 .foot-legal {
