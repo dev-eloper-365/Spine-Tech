@@ -200,9 +200,29 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .svc-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; }
 .svc { position: absolute; inset: 0; overflow: hidden; color: #fff; will-change: transform; transform: translate3d(100%,0,0); }
 .svc:first-child { transform: none; }
-.svc > img, .svc > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
+.svc > img, .svc > video, .svc > picture > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
 /* still showcase images keep the devices (right side) in view on narrow screens */
-.svc > img.showcase { object-position: 75% 50%; }
+.svc img.showcase { object-position: 75% 50%; }
+/* Portrait phones: each slide shows its portrait poster whole, below the header, on the poster's own edge colour.
+   Most posters already carry the name, description and tags, so that text is hidden (still read by screen readers)
+   and only "Watch the film" stays; KK Jewels' poster has no text, so its name stays too. */
+@media (max-width: 700px) and (orientation: portrait) {
+  .svc.svc-poster { background: var(--poster-bg); }
+  /* box sized to the poster itself (2:3), centred between the header and "Watch the film", edges feathered */
+  .svc.svc-poster img.showcase {
+    inset: auto; left: 50%; top: calc(50% - 4px); transform: translate(-50%, -50%);
+    width: min(100%, calc((100vh - 136px) * 2 / 3)); height: auto; aspect-ratio: 2 / 3; object-fit: cover; background: none;
+    -webkit-mask: linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent); mask: linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+  }
+  .svc.svc-poster::after { background: linear-gradient(to top, rgba(0,0,0,.55), transparent 16%); }
+  .svc.svc-poster .svc-body { bottom: 14px; }
+  .svc.svc-poster .svc-body > p, .svc.svc-poster .svc-body > .pills,
+  .svc.svc-poster-titled .svc-body > h3 {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0;
+  }
+  .svc.svc-poster .svc-body > h3 { font-size: 26px; margin-bottom: 0; }
+  .svc.svc-poster .reach { margin-top: 4px; }
+}
 /* bright showcase: shade only the bottom-left corner where the text sits, so the screens keep their full brightness */
 .svc.svc-bright::after {
   background:

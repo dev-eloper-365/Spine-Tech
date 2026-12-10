@@ -246,6 +246,13 @@ document.addEventListener('pointerover', (e) => {
 /* ---------- Services: horizontal slides inside a sticky track ---------- */
 const svcTrack = $('.svc-track');
 const slides = $$('.svc', svcTrack);
+// Slides wait off to the side, so lazy loading would start them only as each one slides in (black until it
+// arrives on mobile data). Start all of them once the section is about two screens away.
+new IntersectionObserver((entries, io) => {
+  if (!entries.some((e) => e.isIntersecting)) return;
+  $$<HTMLImageElement>('img[loading="lazy"]', svcTrack).forEach((img) => (img.loading = 'eager'));
+  io.disconnect();
+}, { rootMargin: '200% 0px' }).observe(svcTrack);
 // slides with a still showcase image have no video
 const slideVideos = slides.map((el) => el.querySelector('video'));
 let activeSlide = -1;
