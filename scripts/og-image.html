@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- Link-preview card (WhatsApp, LinkedIn, X...). 1200x630. Rebuild public/og-image.jpg from it with:
+     chrome --headless --hide-scrollbars --window-size=1200,630 --screenshot=og.png scripts/og-image.html
+     then save as JPEG. Key content sits in the centre so square crops still read. -->
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: 'Funnel'; src: url('../node_modules/@fontsource-variable/funnel-display/files/funnel-display-latin-wght-normal.woff2') format('woff2'); font-weight: 300 800; }
+  @font-face { font-family: 'Geist'; src: url('../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+  @font-face { font-family: 'GeistMono'; src: url('../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+  * { margin: 0; box-sizing: border-box; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; background: #070708; }
+  .card {
+    position: relative; width: 1200px; height: 630px; color: #f4f4f5; font-family: 'Geist';
+    background:
+      radial-gradient(520px 340px at 50% 42%, rgba(255,255,255,.10), transparent 70%),
+      radial-gradient(900px 500px at 50% 120%, rgba(120,130,160,.16), transparent 70%),
+      #070708;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  }
+  /* fine engineering grid, fading out toward the edges */
+  .grid { position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+    background-size: 60px 60px; background-position: center;
+    -webkit-mask: radial-gradient(ellipse 60% 70% at 50% 45%, #000 20%, transparent 75%); }
+  .frame { position: absolute; inset: 28px; border: 1px solid rgba(255,255,255,.10); border-radius: 22px; }
+  .corner { position: absolute; font: 600 13px/1 'GeistMono'; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.45); }
+  .tl { top: 54px; left: 60px; } .tr { top: 54px; right: 60px; } .bl { bottom: 54px; left: 60px; } .br { bottom: 54px; right: 60px; }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 10px #4ade80; margin-right: 10px; vertical-align: 1px; }
+  .mark { width: 62px; height: 178px; margin-bottom: 30px; filter: drop-shadow(0 0 28px rgba(255,255,255,.22)); position: relative; }
+  h1 { font: 800 132px/.9 'Funnel'; letter-spacing: -.03em; position: relative;
+    background: linear-gradient(180deg, #ffffff 30%, #a9acb4 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .tag { position: relative; margin-top: 26px; display: flex; gap: 14px; align-items: center; font: 500 23px/1 'Geist'; color: rgba(255,255,255,.72); letter-spacing: -.01em; }
+  .tag i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,.4); }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="grid"></div>
+    <div class="frame"></div>
+    <span class="corner tl"><span class="dot"></span>Spine Technologies</span>
+    <span class="corner tr">Selected work</span>
+    <span class="corner bl">Hardware · Software · AI</span>
+    <span class="corner br">spine-tech.vercel.app</span>
+
+    <svg class="mark" viewBox="0 0 264 758" aria-hidden="true">
+      <defs>
+        <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ffffff" /><stop offset=".45" stop-color="#c9ccd3" />
+          <stop offset=".6" stop-color="#f4f5f7" /><stop offset="1" stop-color="#8d9099" />
+        </linearGradient>
+      </defs>
+      <g fill="url(#metal)">
+        <rect x="148" y="0" width="61" height="32" rx="16"/><rect x="85" y="52" width="92" height="43" rx="21.5"/><rect x="38" y="113" width="121" height="55" rx="27.5"/><rect x="0" y="188" width="163" height="64" rx="32"/><rect x="9" y="272" width="166" height="64" rx="32"/><rect x="50" y="355" width="168" height="64" rx="32"/><rect x="81" y="438" width="171" height="63" rx="31.5"/><rect x="100" y="520" width="164" height="62" rx="31"/><rect x="110" y="601" width="122" height="48" rx="24"/><rect x="97" y="668" width="94" height="39" rx="19.5"/><rect x="66" y="726" width="62" height="32" rx="16"/>
+      </g>
+    </svg>
+    <h1>Spine Tech</h1>
+    <p class="tag">Websites &amp; platforms<i></i>Business systems<i></i>AI workflows</p>
+  </div>
+</body>
+</html>
