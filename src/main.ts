@@ -55,7 +55,44 @@ $$<HTMLAnchorElement>('a[href^="#"]').forEach((a) =>
    images and dark backgrounds count as dark -> item turns white; else black. */
 const header = $('.header');
 const headerItems = $$('.logo, .navlink, .pill-cta', header);
-function isDarkBg(el: Element | null): boolean {
+/* Images are judged by their real pixels at the point behind the item (light screenshots keep a black logo).
+   Each image is shrunk once onto a small canvas and cached. Returns null when it can't tell (not loaded yet). */
+const imgPixels = new WeakMap<HTMLImageElement, { data: Uint8ClampedArray; w: number; h: number } | null>();
+function imgIsDarkAt(img: HTMLImageElement, x: number, y: number): boolean | null {
+  if (!img.complete || !img.naturalWidth) return null;
+  const nw = img.naturalWidth, nh = img.naturalHeight;
+  let px = imgPixels.get(img);
+  if (px === undefined) {
+    const w = 64, h = Math.max(1, Math.round((64 * nh) / nw));
+    const ctx = Object.assign(document.createElement('canvas'), { width: w, height: h }).getContext('2d', { willReadFrequently: true });
+    try { ctx!.drawImage(img, 0, 0, w, h); px = { data: ctx!.getImageData(0, 0, w, h).data, w, h }; } catch { px = null; }
+    imgPixels.set(img, px);
+  }
+  if (!px) return null;
+  // map the screen point into the image, allowing for object-fit: cover
+  const r = img.getBoundingClientRect();
+  const s = Math.max(r.width / nw, r.height / nh);
+  const u = (x - r.left - (r.width - nw * s) / 2) / (nw * s);
+  const v = (y - r.top - (r.height - nh * s) / 2) / (nh * s);
+  const cx = Math.round(u * (px.w - 1)), cy = Math.round(v * (px.h - 1));
+  let sum = 0, n = 0;
+  for (let j = cy - 2; j <= cy + 2; j++) for (let i = cx - 2; i <= cx + 2; i++) {
+    if (i < 0 || j < 0 || i >= px.w || j >= px.h) continue;
+    const k = (j * px.w + i) * 4;
+    sum += 0.2126 * px.data[k] + 0.7152 * px.data[k + 1] + 0.0722 * px.data[k + 2]; n++;
+  }
+  return n ? sum / n < 140 : null;
+}
+function isDarkBg(el: Element | null, x: number, y: number): boolean {
+  // a hidden hover video sits on top of the still image: judge the image instead
+  if (el instanceof HTMLVideoElement && +getComputedStyle(el).opacity < 0.5) {
+    const still = el.parentElement?.querySelector('img');
+    if (still) el = still;
+  }
+  if (el instanceof HTMLImageElement) {
+    const dark = imgIsDarkAt(el, x, y);
+    if (dark !== null) return dark;
+  }
   for (; el && el !== document.documentElement; el = el.parentElement) {
     if (el instanceof HTMLImageElement || el instanceof SVGImageElement || el instanceof HTMLVideoElement) return true;
     if (el.matches('.svc, .thumb, [data-theme="dark"]')) return true;
@@ -70,8 +107,9 @@ function updateHeaderTheme() {
   for (const item of headerItems) {
     const r = item.getBoundingClientRect();
     if (!r.width) continue;
-    const under = document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2).find((e) => !header.contains(e) && !e.closest('.loader, .cursor'));
-    item.classList.toggle('on-dark', isDarkBg(under ?? null));
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const under = document.elementsFromPoint(x, y).find((e) => !header.contains(e) && !e.closest('.loader, .cursor'));
+    item.classList.toggle('on-dark', isDarkBg(under ?? null, x, y));
   }
 }
 let themeQueued = false;
@@ -85,6 +123,8 @@ addEventListener('scroll', queueHeaderTheme, { passive: true });
 addEventListener('resize', queueHeaderTheme);
 addEventListener('themechange', queueHeaderTheme);
 addEventListener('load', updateHeaderTheme);
+// lazy images finish loading later: re-check so their real brightness is used
+document.addEventListener('load', (e) => { if (e.target instanceof HTMLImageElement) queueHeaderTheme(); }, true);
 // the preloader covers the page at first: re-check once it has gone
 new MutationObserver(queueHeaderTheme).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
